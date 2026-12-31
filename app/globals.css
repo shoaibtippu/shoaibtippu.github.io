@@ -217,9 +217,28 @@ body {
     padding: 8rem 3.2rem;
   }
 }
-[data-world="on"] .turning .leaf,
+[data-world="on"] .turning .leaf:not(.epigraph),
 [data-world="on"] [data-opener="first"] .leaf {
   visibility: hidden;
+}
+
+/* The quotation stays until the turning leaf has covered it. */
+[data-world="on"] .epigraph {
+  margin: 0;
+  padding-block: 3rem;
+  background: var(--color-paper);
+  transition: opacity 0.4s, visibility 0.4s;
+}
+[data-world="on"] .landed .epigraph {
+  visibility: hidden;
+  opacity: 0;
+}
+@media (min-width: 1100px) {
+  [data-world="on"] .epigraph {
+    padding: 8rem 3.6rem;
+    background: linear-gradient(to left, rgb(70 55 30 / 0.2), rgb(70 55 30 / 0.05) 3%, transparent 9%) var(--color-paper);
+    transition: none;
+  }
 }
 
 /* The last letter, a sheet of its own. */

@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { quotes } from "@/lib/quotes";
 import { Page } from "./Spread";
 
-/** The first spread of a chapter. A leaf with the chapter's name turns over it, whose back is the left page. */
+/** The first spread of a chapter. A leaf with the chapter's name lies on the right and a quotation on the left. The leaf turns, and its back is the left page. */
 export default function Opener({ id, number, name, title, first, n, facing, children }: { id: string; number: string; name: string; title: string; /** Opening paragraph, set with a drop cap. */ first?: string; /** Number of the left page. */ n: number; facing: ReactNode; children?: ReactNode }) {
+  const quote = quotes[id];
   return (
     <section aria-label={name} data-opener="turn" className="turns relative">
       <span id={id} className="anchor" />
@@ -23,7 +25,12 @@ export default function Opener({ id, number, name, title, first, n, facing, chil
               {first && <p className="dropcap measure mt-7">{first}</p>}
               {children}
             </Page>
-            <Page side="left" chapter={name} n={n}>{facing}</Page>
+            <Page side="left" chapter={name} n={n} over={quote && (
+              <figure className="leaf epigraph" aria-hidden>
+                <blockquote className="display text-[1.8rem] leading-snug lg:text-[2.5rem]">“{quote.text}”</blockquote>
+                <figcaption className="mt-5 leading-snug"><span className="italic">{quote.by}</span><br /><span className="note">{quote.source}</span></figcaption>
+              </figure>
+            )}>{facing}</Page>
           </div>
         </div>
       </div>

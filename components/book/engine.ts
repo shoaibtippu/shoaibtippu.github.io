@@ -197,7 +197,8 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     h = window.innerHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h, false);
-    const d = h * 2.2;
+    // Far enough away that a lifted leaf stays inside the window.
+    const d = Math.max(h, w * 0.6) * 4.5;
     camera.fov = (2 * Math.atan(h / 2 / d) * 180) / Math.PI;
     camera.aspect = w / h;
     camera.near = d * 0.2;
@@ -230,7 +231,10 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
       const [bw, bh] = [mix(from.width, to.width, k), mix(from.height, to.height, k)];
       const wide = w >= 1100;
       const cx = mix(from.left, to.left, k);
-      const cy = mix(from.top + from.height / 2, to.top + to.height / 2, k);
+      // It does not scroll away with the cover: it moves from where it lay to where the first spread will rest.
+      const rest = from.top + scrollY + from.height / 2;
+      const settled = pinTop + to.top - first.querySelector(".opener-pin")!.getBoundingClientRect().top + to.height / 2;
+      const cy = mix(rest, settled, k);
       book.book.position.set(X(cx), Y(cy), 0);
       book.book.scale.set(bw, bh, bw * mix(1, 0.12, smooth(0.6, 1, p)));
       book.book.rotation.set(0.12 * calm, (wide ? -0.66 : -0.4) * calm, 0.025 * calm);
@@ -258,7 +262,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
       const eased = k * k * (3 - 2 * k);
       const reach = leaf.turn(eased);
       leaf.mesh.position.set(X(page.left), Y(page.top + page.height / 2), 0.5);
-      leaf.mesh.scale.set(page.width, page.height, page.width);
+      leaf.mesh.scale.set(page.width, page.height, page.width * 0.7);
       leaf.mesh.material.uniforms.uAlpha.value = w >= 1100 ? 1 : 1 - smooth(0.88, 1, k);
       const lift = Math.sin(eased * Math.PI);
       const length = reach * page.width + Math.sign(reach) * lift * page.width * 0.12;
@@ -294,6 +298,8 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
 
     const busy = book.book.visible || turning || letter.visible;
     canvas.style.visibility = busy ? "visible" : "hidden";
+    // A page being turned rises in front of the header, so its top is never cut off.
+    canvas.style.zIndex = book.book.visible || turning ? "45" : "";
     if (busy) renderer.render(scene, camera);
     if (again) ask();
   }
