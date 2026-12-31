@@ -1,0 +1,525 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #171614;
+  --color-paper: #f2ede1;
+  --color-ink: #1d1b18;
+  --color-soft: #5b554a;
+  --color-hair: #b9b09d;
+  --color-cloth: #1f3b30;
+  --color-ox: #7b2327;
+}
+@theme inline {
+  --font-serif: var(--font-caslon), Georgia, serif;
+  --font-sans: var(--font-literata), Georgia, serif;
+  --font-mono: var(--font-courier), "Courier New", monospace;
+}
+
+html {
+  color-scheme: light;
+  background: var(--color-night);
+  scrollbar-color: #5b554a var(--color-night);
+  scroll-behavior: smooth;
+}
+body {
+  overflow-x: clip;
+  color: var(--color-ink);
+  font-size: 17px;
+  line-height: 1.6;
+}
+::selection {
+  background: var(--color-ox);
+  color: var(--color-paper);
+}
+:focus-visible {
+  outline: 2px solid var(--color-ox);
+  outline-offset: 3px;
+}
+.on-desk :focus-visible,
+.on-desk:focus-visible {
+  outline-color: var(--color-paper);
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+@utility measure {
+  max-width: 33rem;
+}
+@utility link {
+  cursor: pointer;
+  color: var(--color-ox);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+  &:disabled {
+    cursor: default;
+    color: var(--color-soft);
+    text-decoration-color: transparent;
+  }
+}
+@utility stamp {
+  display: inline-flex;
+  min-height: 3rem;
+  cursor: pointer;
+  align-items: center;
+  padding-inline: 1.4rem;
+  background: var(--color-ox);
+  color: var(--color-paper);
+  transition: background-color 0.15s;
+  &:hover {
+    background: var(--color-ink);
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+/* ---------- The book ---------- */
+
+.book {
+  position: relative;
+  width: min(1240px, 100vw - 20px);
+  margin-inline: auto;
+}
+.page {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1.1rem 1.4rem 1rem;
+  background: var(--color-paper);
+}
+.page + .page {
+  margin-top: 12px;
+}
+.running {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-hair);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--color-soft);
+}
+.folio {
+  margin-top: auto;
+  padding-top: 2rem;
+  font-size: 15px;
+  color: var(--color-soft);
+}
+.page-body {
+  padding-top: 2rem;
+}
+.right .folio {
+  text-align: right;
+}
+
+@media (min-width: 768px) {
+  .book {
+    width: min(1240px, 100vw - 72px);
+  }
+  .page {
+    padding: 1.6rem 3.4rem 1.3rem;
+  }
+}
+@media (min-width: 1100px) {
+  body {
+    font-size: 18px;
+  }
+  .book {
+    width: min(1280px, 100vw - 110px);
+    padding: 9px 15px;
+    background: var(--color-cloth);
+    border-radius: 3px;
+    box-shadow: 0 26px 50px -18px rgb(0 0 0 / 0.75);
+  }
+  .pages {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    /* The edges of the leaves below. */
+    box-shadow: -1px 0 #d3cbb9, -2px 0 #f0eadc, -3px 0 #cbc3b0, -4px 0 #e9e2d2, -5px 0 #c4bca9, 1px 0 #d3cbb9, 2px 0 #f0eadc, 3px 0 #cbc3b0, 4px 0 #e9e2d2, 5px 0 #c4bca9;
+  }
+  .page {
+    min-height: min(80vh, 760px);
+    padding: 1.7rem 3.6rem 1.4rem;
+  }
+  .page + .page {
+    margin-top: 0;
+  }
+  .page.left {
+    order: 1;
+    padding-right: 3.2rem;
+    background: linear-gradient(to left, rgb(70 55 30 / 0.2), rgb(70 55 30 / 0.05) 3%, transparent 9%) var(--color-paper);
+  }
+  .page.right {
+    order: 2;
+    padding-left: 3.2rem;
+    background: linear-gradient(to right, rgb(70 55 30 / 0.2), rgb(70 55 30 / 0.05) 3%, transparent 9%) var(--color-paper);
+  }
+}
+
+.turns {
+  margin-top: 14vh;
+}
+
+/* An opened chapter stays in place while its leaf turns. */
+.anchor {
+  position: absolute;
+  top: 0;
+  scroll-margin-top: 4.6rem;
+}
+[data-world="on"] .opener-pin {
+  position: sticky;
+  top: 4.6rem;
+}
+[data-world="on"] .turn-room {
+  height: 70vh;
+}
+[data-world="on"] .turns .anchor {
+  top: 71vh;
+}
+
+[data-world="on"] .turn-room.short {
+  height: 45vh;
+}
+[data-world="on"] [data-opener="first"] .anchor {
+  top: 46vh;
+}
+[data-world="on"] [data-opener="first"]:not(.landed) .book {
+  visibility: hidden;
+}
+
+/* The leaf that covers a chapter until it is turned. */
+.leaf {
+  display: none;
+}
+[data-world="on"] .leaf {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6.5rem 1.4rem;
+  background: linear-gradient(to right, rgb(70 55 30 / 0.2), rgb(70 55 30 / 0.05) 3%, transparent 9%) var(--color-paper);
+}
+@media (min-width: 768px) {
+  [data-world="on"] .leaf {
+    padding: 8rem 3.2rem;
+  }
+}
+[data-world="on"] .turning .leaf,
+[data-world="on"] [data-opener="first"] .leaf {
+  visibility: hidden;
+}
+
+/* The last letter, a sheet of its own. */
+.letter {
+  padding: 1.8rem 1.5rem;
+  background: #fbf8f0;
+  border: 1px solid #ddd5c3;
+}
+[data-world="on"] .letter {
+  border-color: transparent;
+  background: transparent;
+}
+[data-world="on"] .letter > * {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+[data-world="on"] .letter.unfolded {
+  border-color: #ddd5c3;
+  background: #fbf8f0;
+}
+[data-world="on"] .letter.unfolded > * {
+  opacity: 1;
+}
+
+/* Between two spreads there is only the desk. */
+.uses {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 0.9rem;
+}
+@media (min-width: 768px) {
+  .uses {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 1.6rem;
+  }
+}
+@media (min-width: 1100px) {
+  .turns .drawing svg {
+    max-height: 60vh;
+  }
+}
+
+.gap {
+  height: 14vh;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The closed book, for visitors who have no 3D. */
+.flat-cover {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 11%;
+  color: var(--color-paper);
+  background: var(--color-cloth);
+  box-shadow: inset 10px 0 0 -4px rgb(0 0 0 / 0.25);
+}
+[data-world="on"] .flat-cover {
+  visibility: hidden;
+}
+
+.dropcap::first-letter {
+  float: left;
+  padding: 0.07em 0.09em 0 0;
+  font-family: var(--font-serif);
+  font-size: 4.15em;
+  line-height: 0.74;
+}
+
+/* A note in the margin of the page. */
+.note {
+  font-size: 15px;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--color-soft);
+}
+.footnotes {
+  margin-top: 2rem;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-soft);
+}
+.footnotes::before {
+  content: "";
+  display: block;
+  width: 5rem;
+  margin-bottom: 0.6rem;
+  border-top: 1px solid var(--color-ink);
+}
+sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+/* Text beside its margin. */
+.with-margin {
+  display: grid;
+  gap: 0.35rem 1.6rem;
+}
+@media (min-width: 768px) {
+  .with-margin {
+    grid-template-columns: 8.2rem minmax(0, 1fr);
+  }
+  .with-margin.outer {
+    grid-template-columns: minmax(0, 1fr) 8.2rem;
+  }
+}
+
+/* The one photograph: a print, laid on the page. */
+.photo {
+  width: 180px;
+}
+.photo-print {
+  display: block;
+  padding: 7px;
+  background: #fbf8f0;
+  border: 1px solid #ddd5c3;
+  box-shadow: 0 2px 7px rgb(60 45 20 / 0.16);
+}
+.photo-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+@media (min-width: 768px) {
+  .photo {
+    width: 220px;
+  }
+}
+@media (min-width: 1100px) {
+  .photo {
+    width: 280px;
+  }
+}
+
+/* An engineer's notebook: the same paper, faintly ruled. */
+.notebook .page {
+  background-image: linear-gradient(rgb(31 59 48 / 0.085) 1px, transparent 1px), linear-gradient(90deg, rgb(31 59 48 / 0.085) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---------- Pen drawings ---------- */
+
+.drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.drawing text {
+  fill: var(--color-ink);
+  font-size: 17px;
+  font-style: italic;
+}
+.drawing text.small {
+  font-size: 14.5px;
+}
+@media (min-width: 768px) {
+  .drawing text {
+    font-size: 14px;
+  }
+  .drawing text.small {
+    font-size: 12.5px;
+  }
+}
+.drawing figcaption {
+  margin-top: 0.7rem;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-soft);
+}
+.pen {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 0;
+  transition: stroke-width 0.2s;
+}
+.fine {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 0.75;
+  stroke-linecap: round;
+}
+.strong .pen {
+  stroke-width: 2.7;
+}
+[data-world="on"] .drawing .pen {
+  transition: stroke-dashoffset 0.9s calc(var(--i) * 14ms) ease-out, stroke-width 0.2s;
+}
+[data-world="on"] .drawing .fine {
+  transition: opacity 0.7s 0.9s;
+}
+[data-world="on"] .drawing:not(.drawn) .pen {
+  stroke-dashoffset: 1.1;
+}
+[data-world="on"] .drawing:not(.drawn) .fine {
+  opacity: 0;
+}
+.mark {
+  fill: var(--color-ox);
+  transition: transform 0.75s cubic-bezier(0.45, 0, 0.3, 1), opacity 0.2s;
+}
+
+dialog.toc {
+  width: min(640px, 100vw - 20px);
+  max-width: none;
+  max-height: calc(100dvh - 20px);
+  margin: auto;
+  border: 0;
+  padding: 1.6rem 2rem;
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+dialog.toc::backdrop {
+  background: rgb(15 14 12 / 0.8);
+}
+.leader {
+  flex: 1;
+  border-bottom: 1px dotted var(--color-soft);
+}
+
+.writing {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--color-ink);
+  background: transparent;
+  padding-block: 0.35rem;
+  outline: none;
+}
+.writing:focus {
+  border-color: var(--color-ox);
+  box-shadow: 0 1px 0 var(--color-ox);
+}
+.writing[aria-invalid="true"] {
+  border-color: var(--color-ox);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+.typing::after {
+  content: "_";
+}
+
+/* ---------- Project plates ---------- */
+
+.plate-anchor {
+  scroll-margin-top: 9.5rem;
+}
+.sheet td,
+.sheet th {
+  height: 3.1rem;
+  padding: 0;
+  vertical-align: middle;
+}
+.sheet td[data-on] {
+  background: rgb(123 35 39 / 0.09);
+}
+/* On small screens a two-page project becomes one page, words first. */
+@media (max-width: 1099px) {
+  .leaf-left .pages,
+  .leaf-right .pages {
+    display: flex;
+    flex-direction: column;
+  }
+  .leaf-right .page.right {
+    order: -1;
+  }
+  .leaf-left .page,
+  .leaf-right .page {
+    margin-top: 0;
+  }
+  .leaf-left .page.right .running,
+  .leaf-right .page.left .running,
+  .leaf-left .page.left .folio,
+  .leaf-right .page.right .folio {
+    display: none;
+  }
+}
