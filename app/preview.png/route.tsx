@@ -1,11 +1,10 @@
 import { ImageResponse } from "next/og";
 import { profile } from "@/lib/cv";
 
-export const alt = `${profile.name}, ${profile.headline}`;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const dynamic = "force-static";
 
-export default function Image() {
+/** The picture shown with a shared link. A real .png name, so plain file hosts send it as an image. */
+export function GET() {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#1f3b30", color: "#f2ede1", padding: "70px 80px", borderLeft: "44px solid #16291f" }}>
@@ -17,6 +16,6 @@ export default function Image() {
         </div>
       </div>
     ),
-    size,
+    { width: 1200, height: 630 },
   );
 }

@@ -14,6 +14,11 @@ Copy `.env.example` to `.env.local` and fill in:
 - `LETTER_FROM`: a sender on a domain verified at Resend.
 - `NEXT_PUBLIC_SITE_URL`: the public address, used for link previews.
 
+## Publishing on GitHub Pages
+
+`.github/workflows/pages.yml` builds and publishes the site on every push to `main`. The address is https://shoaibtippu.github.io/, which needs the repository to be named `shoaibtippu.github.io`.
+Setting `PAGES_URL` is what makes a build static (into `out/`). GitHub Pages only serves files, so there the contact form opens the visitor's own email app instead of sending the letter. `RESEND_API_KEY` is not used.
+
 ## Where things are
 
 - `lib/cv.ts`, `lib/process.ts`: every fact and most of the text. `lib/terminal.ts`: the terminal's answers.

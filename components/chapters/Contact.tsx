@@ -14,7 +14,10 @@ const fields = [
   { key: "subject", label: "Subject", type: "text", auto: "off" },
 ] as const;
 
-type State = "writing" | "sending" | "sent" | "failed" | "too-many" | "not-configured";
+/** True on hosts that only serve files. Letters then go through the visitor's own email app. */
+const noServer = process.env.NEXT_PUBLIC_STATIC === "1";
+
+type State = "writing" | "handed-over" | "sending" | "sent" | "failed" | "too-many" | "not-configured";
 const failures: Partial<Record<State, string>> = {
   failed: "The letter could not be sent. Nothing was delivered, and your text is still here.",
   "too-many": "Several letters have arrived from you already. This one was not sent. Please try again later.",
@@ -45,6 +48,10 @@ export default function Contact() {
     setProblems(found);
     const first = (Object.keys(blank) as (keyof Letter)[]).find((k) => found[k]);
     if (first) return void form.current?.querySelector<HTMLElement>(`[name=${first}]`)?.focus();
+    if (noServer) {
+      location.href = mail;
+      return setState("handed-over");
+    }
     const website = new FormData(e.currentTarget).get("website");
     setState("sending");
     try {
@@ -108,9 +115,10 @@ export default function Contact() {
               <label htmlFor="website">Leave this empty</label>
               <input id="website" name="website" tabIndex={-1} autoComplete="off" />
             </div>
-            <button type="submit" disabled={state === "sending"} className="stamp">{state === "sending" ? "Sending" : "Send the letter"}</button>
+            <button type="submit" disabled={state === "sending"} className="stamp">{state === "sending" ? "Sending" : noServer ? "Open in your email app" : "Send the letter"}</button>
             <div role="status">
               {state === "sent" && <p className="font-semibold">Your letter is on its way. Thank you for writing.</p>}
+              {state === "handed-over" && <p>Your email app should open with this letter in it. It is not sent until you send it there. If nothing opens, write to <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>. Your text is still here.</p>}
               {failures[state] && <p>{failures[state]} <a href={mail} className="link">Send it with your own email app</a></p>}
             </div>
           </form>

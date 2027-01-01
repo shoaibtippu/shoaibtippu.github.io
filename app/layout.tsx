@@ -10,15 +10,16 @@ const courier = Courier_Prime({ variable: "--font-courier", subsets: ["latin"], 
 
 const title = `${profile.name} | ${profile.headline}`;
 const description = "The engineering journey of Muhammad Shoaib Tippu, a Senior Full Stack Software Engineer in Islamabad building enterprise applications with .NET, Azure and AI, told as an interactive 3D book.";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined);
+const preview = { url: "/preview.png", width: 1200, height: 630, alt: `${profile.name}, ${profile.headline}` };
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.PAGES_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined);
 
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title,
   description,
   authors: [{ name: profile.name }],
-  openGraph: { title, description, type: "profile" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { title, description, type: "profile", images: [preview] },
+  twitter: { card: "summary_large_image", title, description, images: [preview] },
 };
 export const viewport: Viewport = { themeColor: "#171614", colorScheme: "light" };
 

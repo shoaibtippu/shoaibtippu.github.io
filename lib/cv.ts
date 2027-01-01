@@ -14,7 +14,7 @@ export const profile = {
   email: "shoaibtippu123@gmail.com",
   linkedin: "https://linkedin.com/in/shoaibtippu",
   github: "https://github.com/shoaibtippu",
-  cv: "/resume/MuhammadShoaibTippu_CV.pdf",
+  cv: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/resume/MuhammadShoaibTippu_CV.pdf`,
   cvName: "MuhammadShoaibTippu_CV.pdf",
   languages: ["English (Proficient, Professional Working)", "Urdu (Native)"],
   summary: [
